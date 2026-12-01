@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Seifi kood</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Saira+Condensed:wght@500;600;700&family=Work+Sans:wght@400;500;600&display=swap">
+<style>
+/* Paigutus: seifiuks (ketas + katsetihvtid) vasakul, juhtpult paremal; telefonis üksteise all. Teadlikult üks tume "harjatud teras + messing" ilme. */
+:root {
+  --steel-950: #101316;
+  --steel-900: #15191d;
+  --steel-800: #1d2227;
+  --steel-700: #283037;
+  --steel-500: #4b5560;
+  --text: #ebe6d9;
+  --muted: #9aa1a8;
+  --brass: #cfa94f;
+  --brass-dim: #8c7334;
+  --hot: #e2583f;
+  --cold: #4f9dd8;
+  --ok: #63c27f;
+  --f-display: "Saira Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --f-body: "Work Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color-scheme: dark;
+}
+html, body { background: var(--steel-950); }
+body { color: var(--text); font-family: var(--f-body); font-size: 15px; line-height: 1.5; }
+
+.wrap {
+  max-width: 1060px; margin: 0 auto;
+  padding-block: 28px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 22px;
+}
+
+/* Päis */
+header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; }
+.brand { display: grid; gap: 2px; }
+.eyebrow { font-family: var(--f-display); text-transform: uppercase; letter-spacing: .18em; font-size: .8rem; color: var(--brass); }
+h1 { margin: 0; font-family: var(--f-display); font-weight: 700; text-transform: uppercase; letter-spacing: .06em; font-size: clamp(2.2rem, 6vw, 3.4rem); line-height: 1; text-wrap: balance; }
+.tagline { margin: 6px 0 0; color: var(--muted); max-width: 46ch; }
+.stats { display: flex; gap: 10px; margin: 0; }
+.stat { background: var(--steel-800); border: 1px solid var(--steel-700); border-radius: 8px; padding: 8px 14px; min-width: 96px; }
+.stat dt { font-family: var(--f-display); text-transform: uppercase; letter-spacing: .12em; font-size: .72rem; color: var(--muted); }
+.stat dd { margin: 0; font-family: var(--f-mono); font-size: 1.35rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+
+/* Tasemed */
+.levels { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.level {
+  display: grid; gap: 2px; text-align: left; cursor: pointer;
+  background: var(--steel-800); color: var(--muted);
+  border: 1px solid var(--steel-700); border-radius: 8px; padding: 10px 14px;
+  font: inherit; transition: border-color .15s, color .15s, background .15s;
+}
+.level b { font-family: var(--f-display); text-transform: uppercase; letter-spacing: .08em; font-size: 1.05rem; font-weight: 600; color: var(--text); }
+.level span { font-family: var(--f-mono); font-size: .78rem; font-variant-numeric: tabular-nums; }
+.level:hover { border-color: var(--steel-500); }
+.level[aria-pressed="true"] { border-color: var(--brass); background: var(--steel-700); }
+.level[aria-pressed="true"] b { color: var(--brass); }
+.level:focus-visible, button:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid var(--brass); outline-offset: 2px; }
+
+/* Põhiala */
+main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 22px; align-items: start; }
+.panel { background: var(--steel-800); border: 1px solid var(--steel-700); border-radius: 14px; padding: 24px; min-width: 0; }
+
+.vault {
+  display: grid; justify-items: center; gap: 18px;
+  background: radial-gradient(circle at 50% 32%, var(--steel-700), var(--steel-800) 68%);
+}
+.dial { width: 100%; max-width: 320px; aspect-ratio: 1; display: block; }
+.ring-outer { fill: var(--steel-700); stroke: var(--steel-500); stroke-width: 2; }
+.ring-inner { fill: var(--steel-800); stroke: var(--steel-700); stroke-width: 6; }
+.tick { stroke: var(--steel-500); stroke-width: 2; }
+.tick.long { stroke: var(--muted); stroke-width: 3; }
+.dial-label { fill: var(--muted); font-family: var(--f-mono); font-size: 11px; text-anchor: middle; }
+.pointer { fill: var(--brass); }
+.hub { fill: var(--steel-950); stroke: var(--brass-dim); stroke-width: 2; transition: stroke .4s; }
+.readout { fill: var(--text); font-family: var(--f-mono); font-weight: 600; text-anchor: middle; dominant-baseline: central; transition: fill .4s; }
+.face { transform-origin: 120px 120px; transition: transform .6s cubic-bezier(.3, 1.4, .5, 1); }
+.vault.open .face { transition: transform 1.4s cubic-bezier(.2, .8, .2, 1); }
+.vault.open .hub { stroke: var(--ok); }
+.vault.open .readout { fill: var(--ok); }
+.vault.open .dial { filter: drop-shadow(0 0 22px color-mix(in srgb, var(--ok) 35%, transparent)); }
+.vault.jam .hub { stroke: var(--hot); }
+.vault.jam .readout { fill: var(--hot); }
+.vault.jam .dial { animation: jam .45s ease-in-out; }
+@keyframes jam { 0%,100% { transform: translateX(0); } 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
+
+.pins { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.pin { width: 14px; height: 14px; border-radius: 50%; background: var(--brass); box-shadow: inset 0 -2px 0 var(--brass-dim); transition: background .3s, box-shadow .3s; }
+.pin.used { background: var(--steel-700); box-shadow: inset 0 0 0 1px var(--steel-500); }
+.meta { font-family: var(--f-mono); font-size: .85rem; color: var(--muted); font-variant-numeric: tabular-nums; text-align: center; }
+.meta b { color: var(--text); font-weight: 600; }
+
+/* Juhtpult */
+.console { display: grid; gap: 22px; }
+.range { display: grid; gap: 4px; }
+.label { font-family: var(--f-display); text-transform: uppercase; letter-spacing: .14em; font-size: .78rem; color: var(--muted); }
+.range-value { font-family: var(--f-mono); font-size: clamp(1.6rem, 4vw, 2.1rem); font-weight: 600; font-variant-numeric: tabular-nums; }
+.range-value .dash { color: var(--brass); padding: 0 .25em; }
+
+form { display: flex; gap: 10px; }
+#guess {
+  flex: 1; min-width: 0; font-family: var(--f-mono); font-size: 1.6rem; font-variant-numeric: tabular-nums;
+  background: var(--steel-950); color: var(--text); border: 1px solid var(--steel-500); border-radius: 8px; padding: 10px 14px;
+}
+#guess::placeholder { color: var(--steel-500); }
+#guess:disabled { opacity: .5; }
+.btn {
+  font-family: var(--f-display); text-transform: uppercase; letter-spacing: .08em; font-weight: 600; font-size: 1.1rem;
+  border-radius: 8px; padding: 0 22px; cursor: pointer; border: 1px solid transparent; min-height: 48px;
+}
+.btn-primary { background: var(--brass); color: var(--steel-950); }
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-primary:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+.btn-ghost { background: transparent; color: var(--text); border-color: var(--steel-500); }
+.btn-ghost:hover { border-color: var(--brass); }
+
+.msg { margin: -8px 0 0; min-height: 1.5em; font-size: 1.05rem; }
+.msg.warn { color: var(--brass); }
+.msg.ok { color: var(--ok); font-weight: 600; }
+.msg.bad { color: var(--hot); font-weight: 600; }
+
+.result {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px;
+  background: var(--steel-950); border: 1px solid var(--steel-700); border-radius: 10px; padding: 14px 16px;
+}
+.result.ok { border-color: color-mix(in srgb, var(--ok) 55%, var(--steel-700)); }
+.result.bad { border-color: color-mix(in srgb, var(--hot) 55%, var(--steel-700)); }
+.result-main { display: grid; gap: 2px; min-width: 0; }
+.result-score { font-family: var(--f-mono); font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+.result-detail { color: var(--muted); font-size: .9rem; }
+
+.thermo { display: grid; gap: 8px; transition: opacity .3s; }
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.thermo-value { font-family: var(--f-display); text-transform: uppercase; letter-spacing: .08em; font-size: 1.05rem; font-weight: 600; }
+.thermo-bar { position: relative; height: 10px; border-radius: 5px; background: linear-gradient(90deg, var(--cold), var(--steel-500) 50%, var(--hot)); }
+.thermo-marker { position: absolute; top: -5px; width: 4px; height: 20px; margin-left: -2px; border-radius: 2px; background: var(--text); box-shadow: 0 0 0 2px var(--steel-800); transition: left .5s cubic-bezier(.3, 1.3, .5, 1); }
+.thermo.off { opacity: .5; }
+.thermo.off .thermo-marker { display: none; }
+
+.line { display: grid; gap: 6px; }
+.track { position: relative; height: 30px; }
+.track::before { content: ""; position: absolute; left: 0; right: 0; top: 14px; height: 2px; background: var(--steel-500); border-radius: 1px; }
+.zone {
+  position: absolute; top: 8px; height: 14px; min-width: 6px; border-radius: 3px;
+  background: color-mix(in srgb, var(--brass) 28%, transparent); border: 1px solid var(--brass);
+  transition: left .5s ease, width .5s ease;
+}
+.mk { position: absolute; top: 3px; width: 2px; height: 24px; margin-left: -1px; background: var(--muted); border-radius: 1px; }
+.mk.last { background: var(--text); width: 3px; }
+.mk.win { background: var(--ok); width: 3px; }
+.ends { display: flex; justify-content: space-between; font-family: var(--f-mono); font-size: .78rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.history { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; max-height: 240px; overflow-y: auto; }
+.history li {
+  display: grid; grid-template-columns: 2.6rem 3.8rem minmax(0, 1fr); gap: 10px; align-items: baseline;
+  background: var(--steel-950); border-radius: 6px; padding: 8px 12px; font-variant-numeric: tabular-nums;
+}
+.h-no { font-family: var(--f-mono); font-size: .8rem; color: var(--muted); }
+.h-n { font-family: var(--f-mono); font-weight: 600; font-size: 1.05rem; }
+.h-txt { font-size: .9rem; color: var(--muted); min-width: 0; }
+.h-txt .t { font-weight: 600; }
+.history li.empty { display: block; color: var(--muted); font-size: .9rem; }
+
+.t-tuline, .t-kuum { color: var(--hot); }
+.t-soe { color: color-mix(in srgb, var(--hot) 60%, var(--text)); }
+.t-jahe { color: color-mix(in srgb, var(--cold) 60%, var(--text)); }
+.t-kulm { color: var(--cold); }
+.t-oige { color: var(--ok); }
+
+.actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
+
+details { background: var(--steel-800); border: 1px solid var(--steel-700); border-radius: 10px; padding: 12px 16px; }
+summary { cursor: pointer; font-family: var(--f-display); text-transform: uppercase; letter-spacing: .1em; font-weight: 600; }
+details ul { margin: 10px 0 2px; padding-left: 1.2em; color: var(--muted); display: grid; gap: 4px; max-width: 70ch; }
+details b { color: var(--text); font-weight: 600; }
+
+@media (max-width: 780px) {
+  main { grid-template-columns: minmax(0, 1fr); }
+  .levels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .panel { padding: 18px; }
+  .dial { max-width: 260px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .face, .vault.open .face, .zone, .thermo-marker, .pin, .hub, .readout { transition: none; }
+  .vault.jam .dial { animation: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <span class="eyebrow">Numbri arvamise mäng</span>
+      <h1>Seifi kood</h1>
+      <p class="tagline">Seifil on salajane kood. Iga vale katse kulutab ühe lukutihvti. Ava seif enne, kui tihvtid otsa saavad.</p>
+    </div>
+    <dl class="stats">
+      <div class="stat"><dt>Parim tulemus</dt><dd id="best">—</dd></div>
+      <div class="stat"><dt>Võitude seeria</dt><dd id="streak">0</dd></div>
+    </dl>
+  </header>
+
+  <nav class="levels" aria-label="Raskustase" id="levels"></nav>
+
+  <main>
+    <section class="panel vault" id="vault" aria-label="Seif">
+      <svg class="dial" viewBox="0 0 240 240" role="img" aria-label="Seifi ketas">
+        <circle class="ring-outer" cx="120" cy="120" r="114"></circle>
+        <g class="face" id="face">
+          <circle class="ring-inner" cx="120" cy="120" r="104"></circle>
+          <g id="ticks"></g>
+          <g id="dialLabels"></g>
+        </g>
+        <path class="pointer" d="M112 0 L128 0 L120 14 Z"></path>
+        <circle class="hub" cx="120" cy="120" r="56"></circle>
+        <text class="readout" id="readout" x="120" y="122" font-size="34">???</text>
+      </svg>
+      <div class="pins" id="pins" aria-hidden="true"></div>
+      <div class="meta" id="meta" aria-live="polite"></div>
+    </section>
+
+    <section class="panel console" aria-label="Juhtpult">
+      <div class="range">
+        <span class="label">Kood on vahemikus</span>
+        <span class="range-value"><span id="lo">1</span><span class="dash">–</span><span id="hi">50</span></span>
+      </div>
+
+      <form id="guessForm" autocomplete="off">
+        <label for="guess" class="label" hidden>Sinu pakkumine</label>
+        <input id="guess" name="guess" type="text" inputmode="numeric" pattern="[0-9]*" placeholder="Sisesta number" aria-label="Sinu pakkumine">
+        <button class="btn btn-primary" id="tryBtn" type="submit">Proovi</button>
+      </form>
+      <p class="msg" id="msg" aria-live="polite"></p>
+
+      <div class="result" id="result" hidden>
+        <div class="result-main">
+          <span class="result-score" id="resultScore"></span>
+          <span class="result-detail" id="resultDetail"></span>
+        </div>
+        <button class="btn btn-primary" id="againBtn" type="button">Mängi uuesti</button>
+      </div>
+
+      <div class="thermo" id="thermo">
+        <div class="row"><span class="label">Temperatuur</span><span class="thermo-value" id="thermoValue">—</span></div>
+        <div class="thermo-bar"><div class="thermo-marker" id="thermoMarker" style="left:0%"></div></div>
+      </div>
+
+      <div class="line">
+        <div class="row"><span class="label">Võimalik ala</span><span class="label" id="zoneCount"></span></div>
+        <div class="track" id="track"><div class="zone" id="zone"></div></div>
+        <div class="ends"><span id="endMin">1</span><span id="endMax">50</span></div>
+      </div>
+
+      <div class="line">
+        <span class="label">Katsete ajalugu</span>
+        <ol class="history" id="history"></ol>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-ghost" id="newBtn" type="button">Uus mäng</button>
+      </div>
+    </section>
+  </main>
+
+  <details>
+    <summary>Kuidas mängida</summary>
+    <ul>
+      <li>Vali raskustase. Mida suurem vahemik, seda rohkem punkte saad.</li>
+      <li>Pärast iga katset näed, kas number oli <b>liiga suur</b> või <b>liiga väike</b>, ja vahemik kitseneb.</li>
+      <li><b>Temperatuur</b> näitab, kui lähedal oled, ja kas läks soojemaks või külmemaks. Eksperttasemel seda vihjet pole.</li>
+      <li>Kordusi ja numbreid väljaspool teadaolevat vahemikku katseks ei loeta.</li>
+      <li>Punktid: alles jäänud tihvtid ja kiirus. Aeg hakkab jooksma esimesest katsest.</li>
+      <li>Mängu pooleli jätmine katkestab võitude seeria.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var LEVELS = {
+    lihtne:   { nimi: "Lihtne",   min: 1, max: 10,   katseid: 5,  kordaja: 1, vihjed: true },
+    keskmine: { nimi: "Keskmine", min: 1, max: 50,   katseid: 6,  kordaja: 2, vihjed: true },
+    raske:    { nimi: "Raske",    min: 1, max: 100,  katseid: 7,  kordaja: 3, vihjed: true },
+    ekspert:  { nimi: "Ekspert",  min: 1, max: 1000, katseid: 10, kordaja: 5, vihjed: false }
+  };
+
+  var store = {
+    get: function (k, d) { try { var v = localStorage.getItem("seifikood_" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+    set: function (k, v) { try { localStorage.setItem("seifikood_" + k, JSON.stringify(v)); } catch (e) {} }
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var el = {
+    levels: $("levels"), vault: $("vault"), face: $("face"), ticks: $("ticks"), dialLabels: $("dialLabels"),
+    readout: $("readout"), pins: $("pins"), meta: $("meta"), lo: $("lo"), hi: $("hi"),
+    form: $("guessForm"), guess: $("guess"), tryBtn: $("tryBtn"), msg: $("msg"),
+    result: $("result"), resultScore: $("resultScore"), resultDetail: $("resultDetail"), againBtn: $("againBtn"),
+    thermo: $("thermo"), thermoValue: $("thermoValue"), thermoMarker: $("thermoMarker"),
+    track: $("track"), zone: $("zone"), zoneCount: $("zoneCount"), endMin: $("endMin"), endMax: $("endMax"),
+    history: $("history"), newBtn: $("newBtn"), best: $("best"), streak: $("streak")
+  };
+
+  var s = null;
+  var timer = null;
+  var rotation = 0;
+  var SVGNS = "http://www.w3.org/2000/svg";
+
+  /* Tasemenupud */
+  Object.keys(LEVELS).forEach(function (key) {
+    var L = LEVELS[key];
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "level"; b.id = "level-" + key; b.dataset.level = key;
+    b.innerHTML = "<b>" + L.nimi + "</b><span>" + L.min + "–" + L.max + " · " + L.katseid + " tihvti</span>";
+    b.addEventListener("click", function () { if (!s || s.key !== key || s.labi || s.kasutatud > 0) loobu(key); });
+    el.levels.appendChild(b);
+  });
+
+  /* Ketta kriipsud */
+  for (var i = 0; i < 60; i++) {
+    var long = i % 5 === 0;
+    var ln = document.createElementNS(SVGNS, "line");
+    ln.setAttribute("x1", "120"); ln.setAttribute("y1", "18");
+    ln.setAttribute("x2", "120"); ln.setAttribute("y2", long ? "32" : "25");
+    ln.setAttribute("class", long ? "tick long" : "tick");
+    ln.setAttribute("transform", "rotate(" + (i * 6) + " 120 120)");
+    el.ticks.appendChild(ln);
+  }
+
+  function span(L) { return L.max - L.min + 1; }
+
+  function ehitaKetas(L) {
+    el.dialLabels.innerHTML = "";
+    [0, 0.25, 0.5, 0.75].forEach(function (q) {
+      var v = L.min + Math.round(q * span(L));
+      var t = document.createElementNS(SVGNS, "text");
+      t.setAttribute("x", "120"); t.setAttribute("y", "48");
+      t.setAttribute("class", "dial-label");
+      t.setAttribute("transform", "rotate(" + (q * 360) + " 120 120)");
+      t.textContent = v;
+      el.dialLabels.appendChild(t);
+    });
+  }
+
+  function keeraKetas(n, lisaPoorded) {
+    var frac = (n - s.L.min) / span(s.L);
+    var target = -frac * 360 - (lisaPoorded || 0) * 360;
+    // vali lühim tee praegusest asendist
+    var diff = ((target - rotation) % 360 + 540) % 360 - 180;
+    rotation = rotation + diff - (lisaPoorded || 0) * 360;
+    el.face.style.transform = "rotate(" + rotation + "deg)";
+  }
+
+  function temperatuur(d) {
+    var r = d / (s.L.max - s.L.min);
+    if (r <= 0.03) return "tuline";
+    if (r <= 0.08) return "kuum";
+    if (r <= 0.18) return "soe";
+    if (r <= 0.35) return "jahe";
+    return "külm";
+  }
+  function tempKlass(t) { return "t-" + t.replace("ü", "u"); }
+  function suureAlgus(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+
+  function aeg(sek) { var m = Math.floor(sek / 60), r = sek % 60; return m + ":" + (r < 10 ? "0" : "") + r; }
+  function sekundid() { return s.algus ? Math.floor(((s.lopp || Date.now()) - s.algus) / 1000) : 0; }
+
+  function teade(tekst, tyyp) { el.msg.textContent = tekst; el.msg.className = "msg" + (tyyp ? " " + tyyp : ""); }
+
+  function uusMang(key) {
+    clearInterval(timer); timer = null;
+    var L = LEVELS[key];
+    s = {
+      key: key, L: L,
+      salajane: Math.floor(Math.random() * span(L)) + L.min,
+      lo: L.min, hi: L.max, kasutatud: 0, ajalugu: [],
+      algus: null, lopp: null, labi: false, eelmineKaugus: null
+    };
+    store.set("tase", key);
+    el.vault.classList.remove("open", "jam");
+    el.result.hidden = true; el.result.className = "result";
+    el.guess.value = ""; el.guess.disabled = false; el.tryBtn.disabled = false;
+    ehitaKetas(L);
+    keeraKetas(L.min, 0);
+    teade("Kood on paigas. Sisesta esimene number vahemikus " + L.min + "–" + L.max + ".", "");
+    render();
+    try { el.guess.focus({ preventScroll: true }); } catch (e) {}
+  }
+
+  function loobu(key) {
+    if (s && !s.labi && s.kasutatud > 0) store.set("seeria", 0);
+    uusMang(key);
+  }
+
+  function proovi(raw) {
+    if (s.labi) return;
+    var L = s.L;
+    raw = String(raw).trim();
+    if (!/^\d+$/.test(raw)) { teade("Sisesta täisarv vahemikus " + L.min + "–" + L.max + ".", "warn"); return; }
+    var n = parseInt(raw, 10);
+    if (n < L.min || n > L.max) { teade("Kood on vahemikus " + L.min + "–" + L.max + ".", "warn"); return; }
+    if (s.ajalugu.some(function (a) { return a.n === n; })) { teade(n + " on juba proovitud. Seda katset ei arvestatud.", "warn"); return; }
+    if (n < s.lo || n > s.hi) { teade("Sa juba tead, et kood on vahemikus " + s.lo + "–" + s.hi + ". Seda katset ei arvestatud.", "warn"); return; }
+
+    if (!s.algus) { s.algus = Date.now(); timer = setInterval(renderMeta, 1000); }
+    s.kasutatud++;
+
+    var d = Math.abs(n - s.salajane);
+    var kirje = { n: n, suund: n > s.salajane ? "suur" : (n < s.salajane ? "vaike" : "oige"), temp: null, trend: null };
+    if (L.vihjed && d > 0) {
+      kirje.temp = temperatuur(d);
+      if (s.eelmineKaugus !== null) kirje.trend = d < s.eelmineKaugus ? "soojemaks" : (d > s.eelmineKaugus ? "külmemaks" : "sama kaugel");
+    }
+    s.eelmineKaugus = d;
+    s.ajalugu.push(kirje);
+    el.guess.value = "";
+
+    if (d === 0) { voit(); return; }
+
+    if (kirje.suund === "suur") s.hi = n - 1; else s.lo = n + 1;
+    keeraKetas(n, 0);
+
+    var tekst = n + (kirje.suund === "suur" ? " on liiga suur." : " on liiga väike.");
+    if (kirje.temp) tekst += " " + suureAlgus(kirje.temp) + (kirje.trend ? ", " + kirje.trend : "") + ".";
+
+    if (s.kasutatud >= L.katseid) { kaotus(); return; }
+    teade(tekst, "");
+    render();
+  }
+
+  function lopeta() {
+    s.labi = true; s.lopp = Date.now();
+    clearInterval(timer); timer = null;
+    el.guess.disabled = true; el.tryBtn.disabled = true;
+  }
+
+  function voit() {
+    lopeta();
+    var L = s.L, sek = sekundid();
+    var punktid = L.kordaja * (100 * (L.katseid - s.kasutatud + 1) + Math.max(0, 120 - sek));
+    var seeria = store.get("seeria", 0) + 1;
+    store.set("seeria", seeria);
+    var parim = store.get("parim_" + s.key, 0);
+    var rekord = punktid > parim;
+    if (rekord) store.set("parim_" + s.key, punktid);
+
+    keeraKetas(s.salajane, 2);
+    el.vault.classList.add("open");
+    teade("Seif avatud! Kood oli " + s.salajane + ".", "ok");
+    el.result.hidden = false; el.result.className = "result ok";
+    el.resultScore.textContent = punktid + " punkti";
+    el.resultDetail.textContent = s.kasutatud + ". katsega · aeg " + aeg(sek) + (rekord ? " · uus rekord tasemel " + L.nimi : "");
+    render();
+  }
+
+  function kaotus() {
+    lopeta();
+    store.set("seeria", 0);
+    keeraKetas(s.salajane, 0);
+    el.vault.classList.remove("jam"); void el.vault.offsetWidth; el.vault.classList.add("jam");
+    teade("Tihvtid said otsa. Kood oli " + s.salajane + ".", "bad");
+    el.result.hidden = false; el.result.className = "result bad";
+    el.resultScore.textContent = "Seif jäi lukku";
+    el.resultDetail.textContent = "Võitude seeria algab uuesti nullist.";
+    render();
+  }
+
+  function renderMeta() {
+    var jaanud = s.L.katseid - s.kasutatud;
+    el.meta.innerHTML = "Tihvte alles <b>" + jaanud + "/" + s.L.katseid + "</b> · aeg <b>" + aeg(sekundid()) + "</b>";
+  }
+
+  function pct(v) { return (v - s.L.min) / (s.L.max - s.L.min) * 100; }
+
+  function render() {
+    var L = s.L;
+
+    // tasemed ja statistika
+    Array.prototype.forEach.call(el.levels.children, function (b) { b.setAttribute("aria-pressed", b.dataset.level === s.key ? "true" : "false"); });
+    var parim = store.get("parim_" + s.key, 0);
+    el.best.textContent = parim ? parim : "—";
+    el.streak.textContent = store.get("seeria", 0);
+
+    // tihvtid
+    el.pins.innerHTML = "";
+    for (var i = 0; i < L.katseid; i++) {
+      var p = document.createElement("span");
+      var kulunud = s.ajalugu.length >= i + 1 && !(i === s.ajalugu.length - 1 && s.ajalugu[i].suund === "oige");
+      p.className = "pin" + (kulunud ? " used" : "");
+      el.pins.appendChild(p);
+    }
+    renderMeta();
+
+    // näidik
+    var viimane = s.ajalugu[s.ajalugu.length - 1];
+    var kohti = String(L.max).length;
+    if (s.labi) el.readout.textContent = s.salajane;
+    else el.readout.textContent = viimane ? viimane.n : "?".repeat(kohti);
+    el.readout.setAttribute("font-size", kohti >= 4 ? "28" : "34");
+
+    // vahemik
+    el.lo.textContent = s.labi ? s.salajane : s.lo;
+    el.hi.textContent = s.labi ? s.salajane : s.hi;
+    el.endMin.textContent = L.min; el.endMax.textContent = L.max;
+    var lo = s.labi ? s.salajane : s.lo, hi = s.labi ? s.salajane : s.hi;
+    el.zone.style.left = pct(lo) + "%";
+    el.zone.style.width = Math.max(0, pct(hi) - pct(lo)) + "%";
+    var voimalusi = hi - lo + 1;
+    el.zoneCount.textContent = s.labi ? "" : voimalusi + (voimalusi === 1 ? " võimalus" : " võimalust");
+
+    Array.prototype.slice.call(el.track.querySelectorAll(".mk")).forEach(function (m) { m.remove(); });
+    s.ajalugu.forEach(function (a, idx) {
+      var m = document.createElement("span");
+      m.className = "mk" + (a.suund === "oige" ? " win" : (idx === s.ajalugu.length - 1 ? " last" : ""));
+      m.style.left = pct(a.n) + "%";
+      el.track.appendChild(m);
+    });
+
+    // temperatuur
+    if (!L.vihjed) {
+      el.thermo.classList.add("off");
+      el.thermoValue.textContent = "Eksperttasemel väljas";
+      el.thermoValue.className = "thermo-value";
+    } else {
+      el.thermo.classList.remove("off");
+      if (viimane && viimane.suund === "oige") {
+        el.thermoValue.textContent = "Täpselt"; el.thermoValue.className = "thermo-value t-oige";
+        el.thermoMarker.style.left = "100%";
+      } else if (viimane && viimane.temp) {
+        el.thermoValue.textContent = suureAlgus(viimane.temp) + (viimane.trend ? " · " + viimane.trend : "");
+        el.thermoValue.className = "thermo-value " + tempKlass(viimane.temp);
+        var r = Math.abs(viimane.n - s.salajane) / (L.max - L.min);
+        el.thermoMarker.style.left = (100 - Math.min(r / 0.5, 1) * 100) + "%";
+      } else {
+        el.thermoValue.textContent = "Ootab esimest katset"; el.thermoValue.className = "thermo-value";
+        el.thermoMarker.style.left = "0%";
+      }
+    }
+
+    // ajalugu
+    el.history.innerHTML = "";
+    if (!s.ajalugu.length) {
+      var e = document.createElement("li"); e.className = "empty";
+      e.textContent = "Katseid veel pole. Hea algus on vahemiku keskkoht.";
+      el.history.appendChild(e);
+    }
+    s.ajalugu.slice().reverse().forEach(function (a, ri) {
+      var no = s.ajalugu.length - ri;
+      var li = document.createElement("li");
+      var txt;
+      if (a.suund === "oige") txt = '<span class="t t-oige">Õige kood</span>';
+      else {
+        txt = a.suund === "suur" ? "▼ liiga suur" : "▲ liiga väike";
+        if (a.temp) txt += ' · <span class="t ' + tempKlass(a.temp) + '">' + a.temp + "</span>" + (a.trend ? ", " + a.trend : "");
+      }
+      li.innerHTML = '<span class="h-no">#' + no + '</span><span class="h-n">' + a.n + '</span><span class="h-txt">' + txt + "</span>";
+      el.history.appendChild(li);
+    });
+  }
+
+  el.form.addEventListener("submit", function (ev) { ev.preventDefault(); proovi(el.guess.value); });
+  el.newBtn.addEventListener("click", function () { loobu(s.key); });
+  el.againBtn.addEventListener("click", function () { uusMang(s.key); });
+
+  var algTase = store.get("tase", "keskmine");
+  uusMang(LEVELS[algTase] ? algTase : "keskmine");
+})();
+</script>
+</body>
+</html>
