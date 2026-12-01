@@ -176,6 +176,24 @@ form { display: flex; gap: 10px; }
 
 .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
 
+/* TOP 5 */
+.board { display: grid; gap: 12px; }
+.board-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px; }
+.board h2 { margin: 0; font-family: var(--f-display); text-transform: uppercase; letter-spacing: .1em; font-size: 1.15rem; font-weight: 600; }
+.board h2 span { color: var(--brass); }
+.top { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.top li {
+  display: grid; grid-template-columns: 2rem minmax(4.5rem, 1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.4fr); gap: 10px; align-items: baseline;
+  background: var(--steel-950); border: 1px solid transparent; border-radius: 6px; padding: 8px 12px;
+  font-family: var(--f-mono); font-size: .9rem; font-variant-numeric: tabular-nums;
+}
+.top .r-no { color: var(--muted); }
+.top .r-score { font-weight: 600; font-size: 1.05rem; }
+.top .r-sub { color: var(--muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.top li.new { border-color: var(--brass); }
+.top li.new .r-score { color: var(--brass); }
+.top li.empty { display: block; font-family: var(--f-body); color: var(--muted); }
+
 details { background: var(--steel-800); border: 1px solid var(--steel-700); border-radius: 10px; padding: 12px 16px; }
 summary { cursor: pointer; font-family: var(--f-display); text-transform: uppercase; letter-spacing: .1em; font-weight: 600; }
 details ul { margin: 10px 0 2px; padding-left: 1.2em; color: var(--muted); display: grid; gap: 4px; max-width: 70ch; }
@@ -186,6 +204,8 @@ details b { color: var(--text); font-weight: 600; }
   .levels { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .panel { padding: 18px; }
   .dial { max-width: 260px; }
+  .top li { grid-template-columns: 1.6rem minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr); }
+  .top .r-date { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .face, .vault.open .face, .zone, .thermo-marker, .pin, .hub, .readout { transition: none; }
@@ -270,6 +290,14 @@ details b { color: var(--text); font-weight: 600; }
     </section>
   </main>
 
+  <section class="panel board" aria-labelledby="boardTitle">
+    <div class="board-head">
+      <h2 id="boardTitle">TOP 5 · <span id="boardLevel">Keskmine</span></h2>
+      <span class="label">Punktid · katsed · aeg · kuupäev</span>
+    </div>
+    <ol class="top" id="top"></ol>
+  </section>
+
   <details>
     <summary>Kuidas mängida</summary>
     <ul>
@@ -279,6 +307,7 @@ details b { color: var(--text); font-weight: 600; }
       <li>Kordusi ja numbreid väljaspool teadaolevat vahemikku katseks ei loeta.</li>
       <li>Punktid: alles jäänud tihvtid ja kiirus. Aeg hakkab jooksma esimesest katsest.</li>
       <li>Mängu pooleli jätmine katkestab võitude seeria.</li>
+      <li><b>TOP 5</b> näitab valitud taseme viit parimat võitu. Uus tulemus on messingkollase raamiga.</li>
     </ul>
   </details>
 </div>
@@ -307,8 +336,12 @@ details b { color: var(--text); font-weight: 600; }
     result: $("result"), resultScore: $("resultScore"), resultDetail: $("resultDetail"), againBtn: $("againBtn"),
     thermo: $("thermo"), thermoValue: $("thermoValue"), thermoMarker: $("thermoMarker"),
     track: $("track"), zone: $("zone"), zoneCount: $("zoneCount"), endMin: $("endMin"), endMax: $("endMax"),
-    history: $("history"), newBtn: $("newBtn"), best: $("best"), streak: $("streak")
+    history: $("history"), newBtn: $("newBtn"), best: $("best"), streak: $("streak"),
+    top: $("top"), boardLevel: $("boardLevel")
   };
+
+  var TOP_N = 5;
+  var viimaneTulemus = null; // viimati salvestatud võidu id, et see edetabelis esile tõsta
 
   var s = null;
   var timer = null;
@@ -452,6 +485,7 @@ details b { color: var(--text); font-weight: 600; }
     var parim = store.get("parim_" + s.key, 0);
     var rekord = punktid > parim;
     if (rekord) store.set("parim_" + s.key, punktid);
+    salvestaTulemus(s.key, { id: s.lopp, punktid: punktid, katseid: s.kasutatud, aeg: sek, kuupaev: new Date(s.lopp).toISOString() });
 
     keeraKetas(s.salajane, 2);
     el.vault.classList.add("open");
@@ -474,6 +508,48 @@ details b { color: var(--text); font-weight: 600; }
     render();
   }
 
+  /* TOP 5: iga taseme võidud eraldi, kõrgeim skoor ees, võrdse skoori korral varasem ees */
+  function tulemused(key) {
+    var t = store.get("tulemused_" + key, []);
+    return Array.isArray(t) ? t : [];
+  }
+
+  function salvestaTulemus(key, tulemus) {
+    var t = tulemused(key);
+    t.push(tulemus);
+    t.sort(function (a, b) { return b.punktid - a.punktid || a.id - b.id; });
+    store.set("tulemused_" + key, t.slice(0, TOP_N));
+    viimaneTulemus = tulemus.id;
+  }
+
+  function kuupaev(iso) {
+    var d = new Date(iso);
+    return d.getDate() + "." + (d.getMonth() + 1) + "." + d.getFullYear();
+  }
+
+  function renderTop() {
+    el.boardLevel.textContent = s.L.nimi;
+    el.top.innerHTML = "";
+    var t = tulemused(s.key);
+    if (!t.length) {
+      var e = document.createElement("li"); e.className = "empty";
+      e.textContent = "Sellel tasemel pole veel ühtegi võitu. Ava seif ja sinu tulemus ilmub siia.";
+      el.top.appendChild(e);
+      return;
+    }
+    t.forEach(function (r, i) {
+      var li = document.createElement("li");
+      if (r.id === viimaneTulemus) li.className = "new";
+      li.innerHTML =
+        '<span class="r-no">' + (i + 1) + '.</span>' +
+        '<span class="r-score">' + r.punktid + '</span>' +
+        '<span class="r-sub">' + r.katseid + (r.katseid === 1 ? " katse" : " katset") + '</span>' +
+        '<span class="r-sub">' + aeg(r.aeg) + '</span>' +
+        '<span class="r-sub r-date">' + kuupaev(r.kuupaev) + '</span>';
+      el.top.appendChild(li);
+    });
+  }
+
   function renderMeta() {
     var jaanud = s.L.katseid - s.kasutatud;
     el.meta.innerHTML = "Tihvte alles <b>" + jaanud + "/" + s.L.katseid + "</b> · aeg <b>" + aeg(sekundid()) + "</b>";
@@ -489,6 +565,7 @@ details b { color: var(--text); font-weight: 600; }
     var parim = store.get("parim_" + s.key, 0);
     el.best.textContent = parim ? parim : "—";
     el.streak.textContent = store.get("seeria", 0);
+    renderTop();
 
     // tihvtid
     el.pins.innerHTML = "";
